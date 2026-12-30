@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
 
     const ip = ipAddress(request) ?? '127.0.0.1';
 
-    if (isRateLimited(ip)) {
+    if (await isRateLimited(ip)) {
       return Response.json(
         { error: 'Too many failed login attempts. Please try again in 15 minutes.' },
         { status: 429 }
@@ -41,11 +41,11 @@ export async function POST(request: NextRequest) {
     const isValid = username === validUsername && passwordMatch;
 
     if (!isValid) {
-      recordFailedAttempt(ip);
+      await recordFailedAttempt(ip);
       return Response.json({ error: 'Invalid username or password.' }, { status: 401 });
     }
 
-    clearAttempts(ip);
+    await clearAttempts(ip);
     const token = await signToken();
     const cookieStore = await cookies();
     cookieStore.set('admin_session', token, getCookieOptions());

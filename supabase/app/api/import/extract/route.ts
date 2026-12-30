@@ -1,9 +1,20 @@
+import { cookies } from 'next/headers';
 import { extractText } from '@/lib/pdf';
 import { extractRecipe } from '@/lib/recipe-extractor';
+import { verifyToken } from '@/lib/session';
 
 const MAX_SIZE_BYTES = 10 * 1024 * 1024;
 
 export async function POST(request: Request) {
+  // Verify the admin session directly rather than relying solely on the
+  // proxy's path matcher to gate /api/import/*. Without this, an open
+  // matcher would let anyone burn the Anthropic API quota on arbitrary
+  // PDF uploads.
+  const token = (await cookies()).get('admin_session')?.value;
+  if (!token || !(await verifyToken(token))) {
+    return Response.json({ error: 'Unauthorized.' }, { status: 401 });
+  }
+
   let formData: FormData;
 
   try {

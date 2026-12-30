@@ -1,4 +1,6 @@
+import { cookies } from 'next/headers';
 import { createServiceRoleClient } from '@/lib/supabase';
+import { verifyToken } from '@/lib/session';
 import type { IngredientSlice, InstructionSlice } from '@/types';
 
 function slugify(title: string): string {
@@ -27,6 +29,15 @@ async function findAvailableUid(
 }
 
 export async function POST(request: Request) {
+  // Verify the admin session directly rather than relying solely on the
+  // proxy's path matcher to gate /api/import/*. This route uses the
+  // service-role client, which bypasses RLS, so it must not depend on the
+  // proxy contract alone.
+  const token = (await cookies()).get('admin_session')?.value;
+  if (!token || !(await verifyToken(token))) {
+    return Response.json({ error: 'Unauthorized.' }, { status: 401 });
+  }
+
   const supabase = createServiceRoleClient();
 
   let body: {
