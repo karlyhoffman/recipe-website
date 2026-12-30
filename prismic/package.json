@@ -10,16 +10,16 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@prismicio/client": "7.21.8",
-    "@prismicio/next": "2.3.0",
-    "@prismicio/react": "3.4.1",
+    "@prismicio/client": "7.24.0",
+    "@prismicio/next": "2.4.0",
+    "@prismicio/react": "3.6.0",
     "@vercel/analytics": "1.6.1",
     "classnames": "^2.3.2",
     "eslint": "9.39.5",
-    "eslint-config-next": "16.3.0",
-    "next": "16.3.3",
-    "react": "19.2.8",
-    "react-dom": "19.2.8"
+    "eslint-config-next": "16.5.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "prettier": "2.8.8",
